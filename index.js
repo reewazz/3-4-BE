@@ -4,14 +4,20 @@ import Blog from "./model/Blog.js";
 import dotenv from "dotenv";
 import cors from "cors"
 import Category from "./model/Category.js";
+import { createBlog, getAllBlogs } from "./controllers/blogControllers.js";
+import blogRoutes from "./routes/blogRoutes.js"
+import authRoutes from "./routes/authRoutes.js"
 
 const app = express();
 app.use(express.json())
 app.use(cors())
 
 
+
 dotenv.config()
 
+app.use("/blog",blogRoutes)
+app.use("/auth",authRoutes)
 
 const dburl = process.env.DB_URL
 
@@ -67,45 +73,6 @@ const products = [
 ];
 
 
-
-app.post("/blog/create",async(req,res)=>{
-    const abc = await Blog.create(req.body)
-    console.log(abc)
-    res.json({
-      message : "Blog created successfully",
-      data : abc
-    })
-})
-
-app.get("/blog/getAll",async(req,res)=>{
-  const blogs = await Blog.find().populate('category','title')
-  res.json({
-     message : "Blog fetched successfully",
-      data : blogs
-  })
-})
-app.get("/blog/get/:id",async(req,res)=>{
-  const blogs = await Blog.findById(req.params.id)
-  res.json({
-     message : "Blog fetched successfully",
-      data : blogs
-  })
-})
-
-app.put("/blog/update/:id",async(req,res)=>{
-  const updatedBlog = await Blog.findByIdAndUpdate(req.params.id,req.body,{new:true})
-  res.json({
-      message : "Blog updated successfully",
-      data : updatedBlog
-  })
-})
-
-app.put("/blog/delete/:id",async(req,res)=>{
-  const updatedBlog = await Blog.findByIdAndDelete(req.params.id)
-  res.json({
-      message : "Blog deleted successfully"
-  })
-})
 
 app.get("/", (req, res) => {
   res.send("Hello World");
