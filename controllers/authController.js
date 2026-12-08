@@ -1,12 +1,56 @@
 import User from "../model/User.js"
+import bcrypt from "bcrypt"
 
 export const createUser = async(req,res)=>{
-    const abc = await User.create(req.body)
-    console.log(abc)
+
+    const {password} = req.body
+
+    const existingEmail = await User.findOne({email:req.body.email})
+
+    if(existingEmail) {
+        return res.status(500).json({
+            message : "Email already exists"
+        })
+    }
+
+    const hashedPassword = await bcrypt.hash(password,10)
+
+    const abc = await User.create({
+        ...req.body,
+        password :hashedPassword
+    })
+  
     res.json({
       message : "User created successfully",
       data : abc
     })
+}
+
+
+export const login = async(req,res)=> {
+
+    const {email,password} = req.body
+     const existingUser = await User.findOne({email:req.body.email})
+
+    if(!existingUser) {
+        return res.status(404).json({
+            message : "User doesn't exist"
+        })
+    }
+
+    const isMatch = await bcrypt.compare(password,existingUser.password)
+
+    if(!isMatch) {
+          return res.status(500).json({
+            message : "Email or password doesn't match"
+        })
+    }
+
+    return res.json({
+        message : "Logged in successfully",
+        user : existingUser
+    })
+
 }
 
 export const getAllUsers= async(req,res)=>{
