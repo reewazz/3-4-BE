@@ -1,5 +1,6 @@
 import User from "../model/User.js"
 import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
 
 export const createUser = async(req,res)=>{
 
@@ -45,10 +46,23 @@ export const login = async(req,res)=> {
             message : "Email or password doesn't match"
         })
     }
+        
+    const token = jwt.sign(
+        {
+        id : existingUser._id,
+        email : existingUser.email,
+        role : existingUser.role
+    },
+    "mern",
+    {expiresIn : "30d"}
+)
+
+     const existingUserwithoutpassword = await User.findOne({email:req.body.email}).select("-password")
 
     return res.json({
         message : "Logged in successfully",
-        user : existingUser
+        token : token,
+        user : existingUserwithoutpassword
     })
 
 }

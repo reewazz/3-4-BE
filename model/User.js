@@ -12,7 +12,12 @@ const userSchema = new Schema({
     unique : true
   },
   password : String,
-  avatar : String
+  avatar : String,
+  role: {
+    type: String,
+    enum: ["USER", "ADMIN"],
+    default: "USER"
+  }
 });
 
 const User = mongoose.model("User", userSchema);
