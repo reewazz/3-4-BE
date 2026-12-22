@@ -7,10 +7,24 @@ import Category from "./model/Category.js";
 import { createBlog, getAllBlogs } from "./controllers/blogControllers.js";
 import blogRoutes from "./routes/blogRoutes.js"
 import authRoutes from "./routes/authRoutes.js"
+import { verifyToken } from "./middlewares/authMiddleware.js";
+import User from "./model/User.js";
+import multer from "multer";
+import { upload } from "./config/file.js";
+import path from "path";
+import { fileURLToPath } from "url";
+
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
 
 const app = express();
 app.use(express.json())
 app.use(cors())
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 
 
@@ -33,6 +47,16 @@ console.log('database connected successfully')
 }
 
 connectDB()
+
+
+app.post('/profile', upload.single('avatar'), function (req, res, next) {
+  // req.file is the `avatar` file
+  // req.body will hold the text fields, if there were any
+  console.log(req.file,"filee")
+  console.log(req.body)
+
+  res.send("image sent to uplaods")
+})
 
 const products = [
   {
@@ -72,6 +96,31 @@ const products = [
   },
 ];
 
+
+app.get("/verify", verifyToken, async (req, res) => {
+  try {
+    const userDetails = await User.findById(req.user.id).select("-password");
+
+    if (!userDetails) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    if (userDetails._id.toString() === req.user.id) {
+      return res.json(userDetails);
+    }
+
+    return res.status(403).json({
+      message: "User not verified"
+    });
+
+  } catch (err) {
+    return res.status(403).json({
+      message: "User not verified"
+    });
+  }
+});
 
 
 app.get("/", (req, res) => {

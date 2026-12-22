@@ -1,8 +1,12 @@
 import Blog from "../model/Blog.js"
 
 export const createBlog = async(req,res)=>{
-    const abc = await Blog.create(req.body)
-    console.log(abc)
+
+  console.log(req.file,"blogggggg")
+    const abc = await Blog.create({
+      ...req.body,
+      image : req.file.path
+    })
     res.json({
       message : "Blog created successfully",
       data : abc

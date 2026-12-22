@@ -2,11 +2,12 @@ import express from "express"
 import Blog from "../model/Blog.js";
 import { createBlog, getAllBlogs } from "../controllers/blogControllers.js";
 import { verifyToken } from "../middlewares/authMiddleware.js";
+import { upload } from "../config/file.js";
 
 const router = express.Router();
 
 
-router.post("/create",createBlog)
+router.post("/create",upload.single("image"),createBlog)
 
 router.get("/getAll",verifyToken, getAllBlogs)
 
