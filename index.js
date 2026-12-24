@@ -13,6 +13,8 @@ import multer from "multer";
 import { upload } from "./config/file.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import bcrypt from "bcrypt"
+import { globalLimiter } from "./middlewares/ratelimiter.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +34,7 @@ dotenv.config()
 
 app.use("/blog",blogRoutes)
 app.use("/auth",authRoutes)
+app.use("/", globalLimiter);
 
 const dburl = process.env.DB_URL
 
@@ -47,6 +50,40 @@ console.log('database connected successfully')
 }
 
 connectDB()
+
+const seedAdmin = async () => {
+  try {
+   
+    const adminEmail = "admin@example.com";
+    const existingAdmin = await User.findOne({ email: adminEmail });
+
+    if (existingAdmin) {
+      console.log("Admin account already exists!");
+      return;
+    }
+
+    const hashedPassword = await bcrypt.hash("Admin@123", 10);
+
+  
+    const admin = await User.create({
+      fullName: "System Admin",
+      email: adminEmail,
+      password: hashedPassword,
+      avatar: "",
+      status: true,
+      role: "ADMIN"
+    });
+
+    console.log("Admin account created successfully!");
+    console.log("Email:", admin.email);
+
+  } catch (error) {
+    console.error("Seeder error:", error);
+  } 
+};
+
+seedAdmin()
+
 
 
 app.post('/profile', upload.single('avatar'), function (req, res, next) {
